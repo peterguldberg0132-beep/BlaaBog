@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path // empty' | grep -v 'context\\.md\\|CLAUDE\\.md' | grep -q '.' && echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"If this change introduced something notable (new feature, changed behavior, new constraint, bug fix, new pattern), update /Users/peterguldberg/BlaaBog/context.md to reflect it.\"}}' || true"
+          }
+        ]
+      }
+    ]
+  }
+}

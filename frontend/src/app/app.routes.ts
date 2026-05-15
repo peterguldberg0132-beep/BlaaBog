@@ -5,7 +5,7 @@ export const routes: Routes = [
   { path: '', redirectTo: '/bog', pathMatch: 'full' },
   {
     path: 'login',
-    loadComponent: () => import('./features/auth/login.component').then(m => m.LoginComponent)
+    loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
   },
   {
     path: 'bog',
@@ -14,17 +14,17 @@ export const routes: Routes = [
   },
   {
     path: 'mine-sider',
-    loadComponent: () => import('./features/page-editor/my-pages.component').then(m => m.MyPagesComponent),
+    loadComponent: () => import('./features/page-editor/my-pages/my-pages.component').then(m => m.MyPagesComponent),
     canActivate: [authGuard]
   },
   {
     path: 'ny-side',
-    loadComponent: () => import('./features/page-editor/page-editor.component').then(m => m.PageEditorComponent),
+    loadComponent: () => import('./features/page-editor/page-editor/page-editor.component').then(m => m.PageEditorComponent),
     canActivate: [authGuard]
   },
   {
     path: 'rediger/:id',
-    loadComponent: () => import('./features/page-editor/page-editor.component').then(m => m.PageEditorComponent),
+    loadComponent: () => import('./features/page-editor/page-editor/page-editor.component').then(m => m.PageEditorComponent),
     canActivate: [authGuard]
   },
   {

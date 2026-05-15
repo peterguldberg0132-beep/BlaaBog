@@ -28,10 +28,8 @@ public class PagesController(AppDbContext db, FileService fileService) : Control
         if (classId.HasValue)
             query = query.Where(p => p.User.ClassId == classId);
 
-        return await query
-            .OrderBy(p => p.User.Name)
-            .Select(p => MapToResponse(p))
-            .ToListAsync();
+        var pages = await query.OrderBy(p => p.User.Name).ToListAsync();
+        return pages.Select(MapToResponse).ToList();
     }
 
     [HttpGet("{id}")]
@@ -49,13 +47,13 @@ public class PagesController(AppDbContext db, FileService fileService) : Control
     [HttpGet("my")]
     public async Task<ActionResult<List<PageResponse>>> GetMine()
     {
-        return await db.Pages
+        var pages = await db.Pages
             .Include(p => p.User).ThenInclude(u => u.Class)
             .Include(p => p.MediaFiles)
             .Where(p => p.UserId == CurrentUserId)
             .OrderByDescending(p => p.UpdatedAt)
-            .Select(p => MapToResponse(p))
             .ToListAsync();
+        return pages.Select(MapToResponse).ToList();
     }
 
     [HttpPost]
@@ -65,6 +63,7 @@ public class PagesController(AppDbContext db, FileService fileService) : Control
         {
             Title = req.Title,
             Content = req.Content,
+            Layout = req.Layout,
             UserId = CurrentUserId
         };
 
@@ -92,6 +91,7 @@ public class PagesController(AppDbContext db, FileService fileService) : Control
 
         page.Title = req.Title;
         page.Content = req.Content;
+        page.Layout = req.Layout;
         page.UpdatedAt = DateTime.UtcNow;
 
         await db.SaveChangesAsync();
@@ -158,7 +158,7 @@ public class PagesController(AppDbContext db, FileService fileService) : Control
     }
 
     private PageResponse MapToResponse(Page p) => new(
-        p.Id, p.Title, p.Content, p.UserId, p.User.Name,
+        p.Id, p.Title, p.Content, p.Layout, p.UserId, p.User.Name,
         p.User.Class?.Name,
         p.CreatedAt, p.UpdatedAt,
         p.MediaFiles.Select(m => new MediaFileResponse(

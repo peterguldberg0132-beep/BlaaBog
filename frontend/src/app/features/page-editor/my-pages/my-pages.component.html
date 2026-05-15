@@ -1,0 +1,45 @@
+<app-navbar />
+<div class="my-pages-container">
+  <div class="my-pages-header">
+    <h2>Mine sider</h2>
+    <button (click)="newPage()" class="btn-new">+ Ny side</button>
+  </div>
+
+  @if (loading()) {
+    <div class="loading">Indlæser...</div>
+  } @else {
+    @if (pages().length === 0) {
+      <div class="empty-state">
+        <span>✏️</span>
+        <h3>Du har ingen sider endnu</h3>
+        <p>Opret din første side i årbogen</p>
+        <button (click)="newPage()" class="btn-primary">Opret side</button>
+      </div>
+    } @else {
+      <div class="pages-list">
+        @for (page of pages(); track page.id) {
+          <div class="page-item">
+            <div class="page-item-thumb">
+              @if (getFirstImage(page); as img) {
+                <img [src]="img.url" [alt]="page.title" />
+              } @else {
+                <span>📄</span>
+              }
+            </div>
+            <div class="page-item-info">
+              <h3>{{ page.title }}</h3>
+              <p>{{ getPreview(page.content) }}</p>
+              <div class="page-meta">
+                <span>{{ page.mediaFiles.length }} medier</span>
+                <span>Opdateret: {{ page.updatedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+            </div>
+            <div class="page-item-actions">
+              <button (click)="editPage(page)" class="btn-edit">Rediger</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

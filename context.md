@@ -23,9 +23,9 @@ Blå Bog ("Blue Book") is a digital school yearbook application for a Danish sch
 
 **Klasse (Class)** — a school class, e.g. "3A" with a year (e.g. 2024). Students are assigned to a class. Classes are used to filter the yearbook view.
 
-**Side (Page)** — a student's yearbook entry. Has a title and rich HTML content (written with Quill editor). One student can technically have multiple pages, but the typical use is one page per student.
+**Side (Page)** — a student's yearbook entry. Has a title and a free-form A4 canvas layout (stored as JSON in `Layout` column). Elements on the canvas can be text blocks, images, or short videos — each freely positioned and resized. Text elements support rich formatting (bold, italic, underline, font size) via `contenteditable` + `document.execCommand`. The old Quill-based `Content` field is kept in the schema but is no longer used by the editor.
 
-**Medier (Media)** — images and videos attached to a page. Stored on disk as GUIDs; served statically. Displayed as a gallery below the page content.
+**Medier (Media)** — images and videos attached to a page. Stored on disk as GUIDs; served statically. Referenced by canvas elements via `mediaId` and `mediaUrl`. Videos are limited to 10 seconds (client-side validation).
 
 ## UX flows
 
@@ -85,3 +85,7 @@ Examples:
 - No tests exist yet (test files are stubs)
 - The Quill editor stores content as HTML — when displaying, use `[innerHTML]` binding
 - `getPreview()` strips HTML tags with a regex for card previews
+
+## Known bugs fixed
+
+**EF Core 9 — instance method in `.Select()` on IQueryable** (`PagesController.cs`): `MapToResponse` is an instance method that captures `Request.Scheme`/`Request.Host`. EF Core 9 throws `InvalidOperationException` when such methods appear inside a LINQ `.Select()` on an `IQueryable`. Fix: call `.ToListAsync()` first to materialize in-memory, then `.Select(MapToResponse)`. Affects `GetAll` and `GetMine` endpoints.

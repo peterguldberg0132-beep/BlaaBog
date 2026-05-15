@@ -1,0 +1,17 @@
+<nav class="navbar">
+  <div class="nav-brand">
+    <span>📘</span>
+    <span>Blå Bog</span>
+  </div>
+  <div class="nav-links">
+    <a routerLink="/bog" routerLinkActive="active">Årbogen</a>
+    <a routerLink="/mine-sider" routerLinkActive="active">Mine sider</a>
+    @if (isAdmin()) {
+      <a routerLink="/admin" routerLinkActive="active" class="admin-link">Admin</a>
+    }
+  </div>
+  <div class="nav-user">
+    <span class="username">{{ userName() }}</span>
+    <button (click)="logout()" class="btn-logout">Log ud</button>
+  </div>
+</nav>

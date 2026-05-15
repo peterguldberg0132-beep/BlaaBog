@@ -1,0 +1,138 @@
+<app-navbar />
+<div class="admin-container">
+  <h2>Admin Panel</h2>
+
+  <div class="tabs">
+    <button [class.active]="tab() === 'klasser'" (click)="tab.set('klasser')">Klasser</button>
+    <button [class.active]="tab() === 'brugere'" (click)="tab.set('brugere')">Brugere</button>
+  </div>
+
+  @if (tab() === 'klasser') {
+    <div class="section">
+      <div class="section-header">
+        <h3>Klasser ({{ classes().length }})</h3>
+        <button (click)="showNewClass = true" class="btn-add">+ Ny klasse</button>
+      </div>
+
+      @if (showNewClass) {
+        <div class="form-card">
+          <h4>Opret klasse</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Klassenavn</label>
+              <input [(ngModel)]="newClass.name" placeholder="Fx 3A" />
+            </div>
+            <div class="form-group">
+              <label>Årgang</label>
+              <input type="number" [(ngModel)]="newClass.year" placeholder="2024" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button (click)="createClass()" class="btn-primary">Opret</button>
+            <button (click)="showNewClass = false" class="btn-cancel">Annuller</button>
+          </div>
+        </div>
+      }
+
+      <div class="list">
+        @for (cls of classes(); track cls.id) {
+          <div class="list-item">
+            <div class="list-item-info">
+              <strong>{{ cls.name }}</strong>
+              <span>Årgang {{ cls.year }} · {{ cls.studentCount }} elever</span>
+            </div>
+            <button (click)="deleteClass(cls)" class="btn-delete">Slet</button>
+          </div>
+        }
+        @empty {
+          <div class="empty">Ingen klasser oprettet endnu</div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (tab() === 'brugere') {
+    <div class="section">
+      <div class="section-header">
+        <h3>Brugere ({{ users().length }})</h3>
+        <button (click)="showNewUser = true" class="btn-add">+ Ny bruger</button>
+      </div>
+
+      @if (showNewUser) {
+        <div class="form-card">
+          <h4>Opret bruger</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Navn</label>
+              <input [(ngModel)]="newUser.name" placeholder="Fulde navn" />
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" [(ngModel)]="newUser.email" placeholder="elev@skole.dk" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Adgangskode</label>
+              <input type="password" [(ngModel)]="newUser.password" placeholder="Mindst 6 tegn" />
+            </div>
+            <div class="form-group">
+              <label>Klasse</label>
+              <select [(ngModel)]="newUser.classId">
+                <option [ngValue]="null">Ingen klasse</option>
+                @for (cls of classes(); track cls.id) {
+                  <option [ngValue]="cls.id">{{ cls.name }} ({{ cls.year }})</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Rolle</label>
+            <select [(ngModel)]="newUser.role">
+              <option value="Student">Elev</option>
+              <option value="Admin">Admin (lærer)</option>
+            </select>
+          </div>
+          @if (formError()) {
+            <div class="error-msg">{{ formError() }}</div>
+          }
+          <div class="form-actions">
+            <button (click)="createUser()" class="btn-primary">Opret bruger</button>
+            <button (click)="showNewUser = false; formError.set('')" class="btn-cancel">Annuller</button>
+          </div>
+        </div>
+      }
+
+      <div class="user-filter">
+        <input [(ngModel)]="userSearch" placeholder="Søg bruger..." (input)="filterUsers()" />
+        <select [(ngModel)]="userClassFilter" (change)="filterUsers()">
+          <option value="">Alle klasser</option>
+          @for (cls of classes(); track cls.id) {
+            <option [value]="cls.id">{{ cls.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="list">
+        @for (user of filteredUsers(); track user.id) {
+          <div class="list-item">
+            <div class="list-item-info">
+              <strong>{{ user.name }}</strong>
+              <span>{{ user.email }}</span>
+              <div class="user-badges">
+                <span class="badge" [class.admin]="user.role === 'Admin'">{{ user.role === 'Admin' ? 'Admin' : 'Elev' }}</span>
+                @if (user.className) {
+                  <span class="badge class">{{ user.className }}</span>
+                }
+              </div>
+            </div>
+            <button (click)="deleteUser(user)" class="btn-delete">Slet</button>
+          </div>
+        }
+        @empty {
+          <div class="empty">Ingen brugere fundet</div>
+        }
+      </div>
+    </div>
+  }
+</div>

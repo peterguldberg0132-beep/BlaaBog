@@ -1,0 +1,126 @@
+<app-navbar />
+<div class="book-container">
+  <div class="book-header">
+    <h2>Skolens Blå Bog</h2>
+    <p>{{ totalPages() }} sider fra {{ totalStudents() }} elever</p>
+  </div>
+
+  <div class="class-tabs">
+    <button
+      [class.active]="selectedClassId() === null"
+      (click)="filterClass(null)"
+      class="tab-btn">
+      Alle klasser
+    </button>
+    @for (cls of classes(); track cls.id) {
+      <button
+        [class.active]="selectedClassId() === cls.id"
+        (click)="filterClass(cls.id)"
+        class="tab-btn">
+        {{ cls.name }} ({{ cls.studentCount }})
+      </button>
+    }
+  </div>
+
+  <div class="search-bar">
+    <input
+      type="search"
+      [(ngModel)]="searchQuery"
+      placeholder="Søg efter elev eller indhold..."
+      (input)="onSearch()" />
+  </div>
+
+  @if (loading()) {
+    <div class="loading">Indlæser årbogen...</div>
+  } @else {
+    <div class="pages-grid">
+      @for (page of filteredPages(); track page.id) {
+        <div class="page-card" (click)="viewPage(page)">
+          <div class="page-thumb">
+            @if (getFirstImage(page); as img) {
+              <img [src]="img.url" [alt]="img.originalName" />
+            } @else {
+              <div class="page-placeholder">
+                <span>📄</span>
+              </div>
+            }
+          </div>
+          <div class="page-info">
+            <h3>{{ page.userName }}</h3>
+            @if (page.className) {
+              <span class="class-badge">{{ page.className }}</span>
+            }
+            <p class="page-title">{{ page.title }}</p>
+            <p class="page-preview" [innerHTML]="getPreview(page.content)"></p>
+            <div class="page-meta">
+              @if (page.mediaFiles.length > 0) {
+                <span class="media-count">
+                  {{ getImageCount(page) }} 📷  {{ getVideoCount(page) }} 🎥
+                </span>
+              }
+              <span class="date">{{ page.updatedAt | date:'dd/MM/yyyy' }}</span>
+            </div>
+          </div>
+        </div>
+      }
+      @empty {
+        <div class="empty-state">
+          <span>📚</span>
+          <p>Ingen sider endnu</p>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (selectedPage()) {
+  <div class="modal-overlay" (click)="closePage()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>{{ selectedPage()!.userName }}</h2>
+          @if (selectedPage()!.className) {
+            <span class="class-badge">{{ selectedPage()!.className }}</span>
+          }
+        </div>
+        <div class="modal-actions">
+          @if (canEdit(selectedPage()!)) {
+            <button (click)="editPage(selectedPage()!)" class="btn-edit">Rediger</button>
+          }
+          @if (isAdmin()) {
+            <button (click)="deletePage(selectedPage()!)" class="btn-delete">Slet</button>
+          }
+          <button (click)="closePage()" class="btn-close">✕</button>
+        </div>
+      </div>
+      <h3 class="modal-title">{{ selectedPage()!.title }}</h3>
+      <div class="page-canvas-wrap">
+        <div class="page-canvas-a4">
+          @for (el of getLayoutElements(selectedPage()!); track el.id) {
+            <div class="view-el"
+              [style.left.%]="el.x"
+              [style.top.%]="el.y"
+              [style.width.%]="el.width"
+              [style.height.%]="el.height">
+              @if (el.type === 'text') {
+                <div class="view-text">{{ el.content }}</div>
+              }
+              @if (el.type === 'image') {
+                <div class="view-media">
+                  <img [src]="el.mediaUrl" [alt]="el.caption || ''" class="view-img" />
+                  @if (el.caption) { <div class="view-caption">{{ el.caption }}</div> }
+                </div>
+              }
+              @if (el.type === 'video') {
+                <div class="view-media">
+                  <video [src]="el.mediaUrl" controls class="view-video"></video>
+                  @if (el.caption) { <div class="view-caption">{{ el.caption }}</div> }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

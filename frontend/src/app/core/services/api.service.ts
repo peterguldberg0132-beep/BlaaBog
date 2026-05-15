@@ -27,10 +27,28 @@ export interface MediaFileResponse {
   url: string;
 }
 
+export interface CanvasElement {
+  id: string;
+  type: 'text' | 'image' | 'video';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  content?: string;
+  mediaId?: number;
+  mediaUrl?: string;
+  caption?: string;
+}
+
+export interface CanvasLayout {
+  elements: CanvasElement[];
+}
+
 export interface PageResponse {
   id: number;
   title: string;
   content: string;
+  layout: string;
   userId: number;
   userName: string;
   className: string | null;
@@ -85,11 +103,11 @@ export class ApiService {
   getPage(id: number) {
     return this.http.get<PageResponse>(`${this.base}/pages/${id}`);
   }
-  createPage(title: string, content: string) {
-    return this.http.post<PageResponse>(`${this.base}/pages`, { title, content });
+  createPage(title: string, content: string, layout: string = '{}') {
+    return this.http.post<PageResponse>(`${this.base}/pages`, { title, content, layout });
   }
-  updatePage(id: number, title: string, content: string) {
-    return this.http.put<PageResponse>(`${this.base}/pages/${id}`, { title, content });
+  updatePage(id: number, title: string, content: string, layout: string = '{}') {
+    return this.http.put<PageResponse>(`${this.base}/pages/${id}`, { title, content, layout });
   }
   deletePage(id: number) {
     return this.http.delete(`${this.base}/pages/${id}`);

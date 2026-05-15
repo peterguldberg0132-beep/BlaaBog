@@ -11,6 +11,9 @@ frontend/node_modules/
 frontend/dist/
 frontend/.angular/
 
+# Claude Code project settings (local only)
+.claude/settings.local.json
+
 # IDE
 .vscode/
 .idea/
@@ -19,3 +22,5 @@ frontend/.angular/
 # OS
 .DS_Store
 Thumbs.db
+
+.fake

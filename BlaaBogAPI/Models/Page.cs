@@ -9,5 +9,6 @@ public class Page
     public User User { get; set; } = null!;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public string Layout { get; set; } = "{}";
     public ICollection<MediaFile> MediaFiles { get; set; } = new List<MediaFile>();
 }

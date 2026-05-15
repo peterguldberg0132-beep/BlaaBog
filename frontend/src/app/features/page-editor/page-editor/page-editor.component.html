@@ -1,0 +1,153 @@
+<app-navbar />
+<div class="editor-wrap">
+
+  <div class="editor-header">
+    <button (click)="goBack()" class="btn-back">← Tilbage</button>
+    <input type="text" [(ngModel)]="title" placeholder="Sidetitel..." class="title-input" />
+    <button (click)="save()" [disabled]="saving()" class="btn-save">
+      {{ saving() ? 'Gemmer...' : (isNew ? 'Opret side' : 'Gem side') }}
+    </button>
+  </div>
+
+  <div class="editor-toolbar">
+    <button (click)="addText()" class="tool-btn">✏️ Tilføj tekst</button>
+    <button (click)="openMediaModal()" class="tool-btn"
+      [class.disabled]="!pageId"
+      [attr.title]="!pageId ? 'Gem siden først' : null">
+      📎 Tilføj billede/video
+    </button>
+    @if (!pageId) {
+      <span class="toolbar-hint">Gem siden for at tilføje billeder og videoer</span>
+    }
+    @if (error()) {
+      <span class="error-inline">{{ error() }}</span>
+    }
+
+    @if (editingId() && isTextEl(editingId()!)) {
+      <span class="fmt-divider"></span>
+      <div class="format-bar" (mousedown)="$event.preventDefault()">
+        <button (click)="applyFormat('bold')" class="fmt-btn" title="Fed"><b>B</b></button>
+        <button (click)="applyFormat('italic')" class="fmt-btn" title="Kursiv"><i>I</i></button>
+        <button (click)="applyFormat('underline')" class="fmt-btn" title="Understregning"><u>U</u></button>
+        <span class="fmt-sep"></span>
+        <button (click)="applyFontSize('11px')" class="fmt-btn fmt-size" title="Lille">S</button>
+        <button (click)="applyFontSize('15px')" class="fmt-btn fmt-size" title="Normal">M</button>
+        <button (click)="applyFontSize('20px')" class="fmt-btn fmt-size" title="Stor">L</button>
+        <button (click)="applyFontSize('28px')" class="fmt-btn fmt-size fmt-xl" title="Ekstra stor">XL</button>
+        <span class="fmt-sep"></span>
+        <button (click)="applyAlign('left')" class="fmt-btn" title="Venstrejustér">⬅</button>
+        <button (click)="applyAlign('center')" class="fmt-btn" title="Centrér">⬌</button>
+        <button (click)="applyAlign('right')" class="fmt-btn" title="Højrejustér">➡</button>
+      </div>
+    }
+  </div>
+
+  <div class="canvas-outer">
+    <div class="a4-canvas" #canvas
+      (mousemove)="onCanvasMouseMove($event)"
+      (click)="onCanvasClick($event)">
+
+      @for (el of elements(); track el.id) {
+        <div class="canvas-el"
+          [class.selected]="selectedId() === el.id"
+          [class.is-text]="el.type === 'text'"
+          [style.left.%]="el.x"
+          [style.top.%]="el.y"
+          [style.width.%]="el.width"
+          [style.height.%]="el.height"
+          (mousedown)="startDrag($event, el)"
+          (click)="$event.stopPropagation(); selectedId.set(el.id)">
+
+          @if (el.type === 'text') {
+            @if (editingId() === el.id) {
+              <div class="text-edit-area"
+                contenteditable="true"
+                data-edit-content
+                (blur)="saveTextEdit(el, $event)"
+                (mousedown)="$event.stopPropagation()"
+                (keydown)="$event.stopPropagation()">
+              </div>
+            } @else {
+              <div class="text-display"
+                (dblclick)="startTextEdit($event, el)"
+                [innerHTML]="safe(el.content)">
+              </div>
+            }
+          }
+
+          @if (el.type === 'image') {
+            <div class="media-inner">
+              <img [src]="el.mediaUrl" [alt]="el.caption || ''" class="el-img" />
+              @if (el.caption) {
+                <div class="el-caption">{{ el.caption }}</div>
+              }
+            </div>
+          }
+
+          @if (el.type === 'video') {
+            <div class="media-inner">
+              <video [src]="el.mediaUrl" controls class="el-video"
+                (mousedown)="$event.stopPropagation()">
+              </video>
+              @if (el.caption) {
+                <div class="el-caption">{{ el.caption }}</div>
+              }
+            </div>
+          }
+
+          <div class="resize-handle" (mousedown)="startResize($event, el)"></div>
+
+          @if (selectedId() === el.id) {
+            <button class="delete-el-btn"
+              (click)="$event.stopPropagation(); deleteElement(el)">✕</button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+@if (showMediaModal()) {
+  <div class="modal-overlay" (click)="showMediaModal.set(false)">
+    <div class="modal-dialog" (click)="$event.stopPropagation()">
+      <h3>Tilføj billede eller video</h3>
+
+      <div class="modal-upload-area" (click)="mediaInput.click()">
+        <input #mediaInput type="file" accept="image/*,video/*"
+          (change)="onModalFileSelected($event)" style="display:none" />
+        @if (!modalPreviewUrl()) {
+          <div class="upload-placeholder">
+            <span class="upload-icon-big">📎</span>
+            <p>Klik for at vælge fil</p>
+            <small>Billede (JPEG/PNG/GIF/WebP) eller video (max 10 sek)</small>
+          </div>
+        } @else if (modalIsVideo()) {
+          <video [src]="modalPreviewUrl()" controls class="modal-preview-video"
+            (click)="$event.stopPropagation()">
+          </video>
+        } @else {
+          <img [src]="modalPreviewUrl()" class="modal-preview-img" />
+        }
+      </div>
+
+      @if (modalVideoError()) {
+        <div class="modal-error">{{ modalVideoError() }}</div>
+      }
+
+      <div class="modal-field">
+        <label>Billedtekst (valgfrit)</label>
+        <input type="text" [(ngModel)]="modalCaption"
+          placeholder="Fx 'Min bedste ven'" (click)="$event.stopPropagation()" />
+      </div>
+
+      <div class="modal-actions">
+        <button (click)="showMediaModal.set(false)" class="btn-cancel">Annuller</button>
+        <button (click)="confirmMediaUpload()"
+          [disabled]="!modalFile || modalUploading()"
+          class="btn-confirm">
+          {{ modalUploading() ? 'Uploader...' : 'OK' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

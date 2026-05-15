@@ -1,0 +1,25 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="book-icon">📘</span>
+      <h1>Blå Bog</h1>
+      <p>Skolens digitale årbog</p>
+    </div>
+    <form (ngSubmit)="onLogin()" #loginForm="ngForm">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" [(ngModel)]="email" name="email" required placeholder="din@email.dk" />
+      </div>
+      <div class="form-group">
+        <label>Adgangskode</label>
+        <input type="password" [(ngModel)]="password" name="password" required placeholder="••••••••" />
+      </div>
+      @if (error) {
+        <div class="error-msg">{{ error }}</div>
+      }
+      <button type="submit" [disabled]="loading" class="btn-primary">
+        {{ loading ? 'Logger ind...' : 'Log ind' }}
+      </button>
+    </form>
+  </div>
+</div>
