@@ -1,0 +1,5 @@
+export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:5126/api',
+  uploadsUrl: 'http://localhost:5126/uploads'
+};

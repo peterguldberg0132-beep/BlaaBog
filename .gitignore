@@ -1,0 +1,21 @@
+# .NET
+BlaaBogAPI/bin/
+BlaaBogAPI/obj/
+BlaaBogAPI/blaabog.db
+BlaaBogAPI/blaabog.db-shm
+BlaaBogAPI/blaabog.db-wal
+BlaaBogAPI/Uploads/
+
+# Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# IDE
+.vscode/
+.idea/
+*.user
+
+# OS
+.DS_Store
+Thumbs.db

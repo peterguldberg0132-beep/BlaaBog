@@ -1,0 +1,15 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f4f6fa;
+  color: #222;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { margin-top: 0; }
+
+quill-editor { display: block; }
+.ql-container { font-size: 15px; font-family: inherit; }
+.ql-editor { min-height: 250px; }

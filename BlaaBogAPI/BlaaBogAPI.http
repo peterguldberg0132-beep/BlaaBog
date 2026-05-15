@@ -1,0 +1,6 @@
+@BlaaBogAPI_HostAddress = http://localhost:5126
+
+GET {{BlaaBogAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
