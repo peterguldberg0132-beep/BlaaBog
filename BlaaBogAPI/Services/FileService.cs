@@ -27,12 +27,14 @@ public class FileService(IWebHostEnvironment env)
     public static bool IsImageFile(IFormFile file)
     {
         var imageTypes = new[] { "image/jpeg", "image/png", "image/gif", "image/webp" };
-        return imageTypes.Contains(file.ContentType.ToLowerInvariant());
+        var contentType = file.ContentType?.ToLowerInvariant();
+        return contentType is not null && imageTypes.Contains(contentType);
     }
 
     public static bool IsVideoFile(IFormFile file)
     {
         var videoTypes = new[] { "video/mp4", "video/webm", "video/ogg", "video/quicktime" };
-        return videoTypes.Contains(file.ContentType.ToLowerInvariant());
+        var contentType = file.ContentType?.ToLowerInvariant();
+        return contentType is not null && videoTypes.Contains(contentType);
     }
 }
