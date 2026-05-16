@@ -145,6 +145,7 @@ public class PagesController(AppDbContext db, FileService fileService) : Control
     }
 
     [HttpDelete("{pageId}/media/{mediaId}")]
+    [Authorize]
     public async Task<IActionResult> DeleteMedia(int pageId, int mediaId)
     {
         var media = await db.MediaFiles.Include(m => m.Page).FirstOrDefaultAsync(m => m.Id == mediaId && m.PageId == pageId);
