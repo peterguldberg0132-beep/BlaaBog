@@ -120,6 +120,12 @@ public class PagesController(AppDbContext db, FileService fileService) : Control
         if (page is null) return NotFound();
         if (!IsAdmin && page.UserId != CurrentUserId) return Forbid();
 
+        var allowedImageExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+        var allowedVideoExtensions = new[] { ".mp4", ".webm", ".ogg", ".mov" };
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (!allowedImageExtensions.Contains(ext) && !allowedVideoExtensions.Contains(ext))
+            return BadRequest("Filformat ikke tilladt");
+
         if (!FileService.IsImageFile(file) && !FileService.IsVideoFile(file))
             return BadRequest("Kun billeder (JPEG, PNG, GIF, WebP) og videoer (MP4, WebM, OGG) er tilladt");
 
